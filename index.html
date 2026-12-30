@@ -8,11 +8,9 @@
 </head>
 <body>
     <h1 id = "title">Dodge & Catch</h1>
-    <p id="message">Ready to play?</p>
-    <!-- <p id="scoreDisp> Score: 0 </p>" if we wanna display in webpage-->
-    <input id="playerName" type="text">
-    <button id="submitButton">Submit</button>
-    <button id="playButton">Play</button> <!--interactive button, js can grab using id-->
-    <script src="script.js"></script><!--in d bottom so that button exists when d script runs-->
+    <div id = "game-container"></div> <!--whr phaser puts d game-->
+    <script src = "https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script> <!--to be loaded first-->
+    <script src = "game.js"></script>
+<!--in d bottom so that button exists when d script runs-->
 </body>
 </html>
