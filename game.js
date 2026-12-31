@@ -19,15 +19,24 @@ function preload() {
 
 
 function create() {
+    this.gameOver = false;
 
-    this.add.text(250, 100, "Dodge & Catch!", { //nos r d pos, then d actual text, then styling
-        fontSize: "40px",
+    this.player = this.add.rectangle(400, 400, 80, 30, 0x65c98b); //a rect that represents d player, store in var if we wanna access it later
+
+    this.score = 0;
+    this.lives = 3;
+    this.scoreText = this.add.text(20,20,"Score: 0", { //textbox that shows current phaser scene score
+        fontSize: "24px",
+        color: "#ffffff"
+    });
+    this.livesText = this.add.text(650,20,"Lives: 3", { //textbox that shows lives
+        fontSize: "24px",
         color: "#ffffff"
     });
 
-    this.player = this.add.rectangle(400, 400, 80, 30, 0x65c98b); //a rect that represents d player, store in var if we wanna access it later
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys("A,D");
+
     this.items = []; //array that stores d falling objs
     this.time.addEvent({
         delay: 1000, //wait 1000ms b/w each exec
@@ -38,6 +47,9 @@ function create() {
 }
 
 function spawnItem(){
+    if(this.gameOver){
+        return;
+    }
     const x = Phaser.Math.Between(30,770); //random no in that range, stored in x, represents x coord of d obj, random so that it generates all over d screen
     let type;
     let color;
@@ -56,6 +68,10 @@ function spawnItem(){
 }
 
 function update(time, delta) {
+    if(this.gameOver){ //if game is over, return imm
+        return;
+    }
+
     const speed = 300;
     if(this.cursors.left.isDown || this.keys.A.isDown){
         this.player.x -= speed * delta / 1000; //divide by 1000 to get in seconds
@@ -67,10 +83,42 @@ function update(time, delta) {
 
     for(let i = this.items.length -1; i >= 0; i--){ //backward loop to avoid skipping items
         let item = this.items[i]; //current item
-        item.shape.y += 200 * delta / 1000; // y axis FLIPPED, DOWN +; UP - , obj goes down
+        item.shape.y += 300 * delta / 1000; // y axis FLIPPED, DOWN +; UP - , obj goes down
         if(item.shape.y > 530){
-            item.shape.destroy; //remove obj rect from screen
+            item.shape.destroy(); //remove obj rect from screen
             this.items.splice(i, 1); //remove from array
+            continue;
+        }
+
+        const collided = Phaser.Geom.Intersects.RectangleToRectangle( //checks if d rects collided n returns boolean val
+            this.player.getBounds(), //player pos, rect dims
+            item.shape.getBounds() //falling obj pos, rect dims
+        );
+        if(collided){
+            if(item.type == "good"){ //if d falling obj is good
+                this.score += 10; //increase score n disp it
+                this.scoreText.setText("Score: " + this.score); //setText is phasers thing for displaying changed text
+            }else{
+                this.lives--;
+                this.livesText.setText("Lives: " + this.lives);
+            }
+            item.shape.destroy(); //remove d collided obj from screen to prevent repeated collisions
+            this.items.splice(i, 1); //remove from array
+        
+            if(this.lives <= 0){
+                this.gameOver = true; //game is over
+
+                for(let i = 0; i < this.items.length; i++){ //remove remaining falling objects when no more lives left
+                    this.items[i].shape.destroy(); //remove obj from screen
+                }
+                this.items = []; //empty d array
+
+                this.add.text(270, 230, "GAME OVER!",{ //textbox
+                    fontSize: "45px",
+                    color: "#ff5555"
+                });
+                return;
+            }
         }
     }
 }
